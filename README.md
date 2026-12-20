@@ -1,28 +1,58 @@
-# GOOVI – Every Moment Deserves a Greeting.
-Next.js 14 · TypeScript · Tailwind · Supabase
+# Govi Moments starter package
 
-## Run
-    npm install
-    cp .env.example .env.local
-    npm run dev
+Drop-in files for your existing Next.js + OpenNext (Cloudflare) project.
+This is not a full site. It adds the design system, 3D hero, logo files and template database.
 
-## Built (Phase 1 + editor preview)
-Homepage with animated CSS 3D hero (reduced-motion safe), category pages, working card editor (photo, text, 5 sizes, PNG/JPG export), pricing page, Supabase schema.
+## What is inside
 
-## Added in v0.2
-11 SEO landing pages (`/wishes/[slug]`), sitemap, robots, JSON-LD, OG image, Plausible analytics, free share links (`/api/share`, `/c/[id]`). Run `supabase/schema.sql` (creates the `cards` bucket) and set `SUPABASE_SERVICE_ROLE_KEY`.
+| Path | Purpose |
+|---|---|
+| `styles/govi.css` | Colours, fonts, buttons, cards, 3D hero styles |
+| `components/TiltCard.tsx` | Pointer-driven 3D tilt (respects reduced motion) |
+| `components/Hero.tsx` | Homepage hero with 3D card stack and AI chip |
+| `public/brand/` | Logo PNG and animated 3D GIF |
+| `db/schema.sql` | D1 tables (templates, categories, tags, languages, favourites) |
+| `db/seed.sql` | 25 categories, 3 languages, 10 starter templates (as drafts) |
+| `types/template.ts` | TypeScript types for template fields and AI presets |
+| `examples/page.tsx` | Example homepage that reads the real template count |
 
-## Added in v0.3
-`/templates` (100 generated templates, 10 styles, filters; artwork is CSS placeholder), `/calendar` (Calendarific + `festivals` table; no hardcoded lunar dates). Env: `CALENDARIFIC_API_KEY`.
+## Steps
 
-## Next
-2 calendar + 100 templates · 3 editor (stickers, PDF, Telugu/Hindi fonts) · 4 free share links (`shared_cards`) · 5 Razorpay/Stripe · 6 AI · 7 admin, SEO, analytics.
-Festival dates must come from a verified calendar source, not hardcoded.
+1. **Copy files.** Merge this folder into your project root. Move `examples/page.tsx` to `app/page.tsx`
+   (or merge it into your homepage). The `@/` import assumes your tsconfig maps `@/*` to the project root;
+   change the paths if yours maps to `src/`.
 
-## Cloudflare deployment (OpenNext)
-Next 15.5.31 + React 19 + @opennextjs/cloudflare 1.21.2 + wrangler 4.176.0.
-- Build command: `npx opennextjs-cloudflare build`
-- Deploy command: `npx wrangler deploy`
-- Local preview: `npm run preview`
-- Use one lockfile only (`package-lock.json`). Delete any `bun.lock` / `bun.lockb`.
-- Set `NEXT_PUBLIC_*` variables under Build variables AND runtime variables; set secrets (`SUPABASE_SERVICE_ROLE_KEY`, `CALENDARIFIC_API_KEY`) as runtime secrets.
+2. **Load the styles.** In `app/layout.tsx` add:
+   ```ts
+   import "../styles/govi.css";
+   ```
+
+3. **Create the database.**
+   ```bash
+   npx wrangler d1 create govi-moments
+   ```
+   Copy the `database_id` it prints into `wrangler.jsonc`:
+   ```jsonc
+   "d1_databases": [
+     { "binding": "DB", "database_name": "govi-moments", "database_id": "PASTE_ID_HERE" }
+   ]
+   ```
+   Then regenerate types: `npm run cf-typegen`
+
+4. **Create tables and seed data.**
+   ```bash
+   npx wrangler d1 execute govi-moments --remote --file=db/schema.sql
+   npx wrangler d1 execute govi-moments --remote --file=db/seed.sql
+   ```
+   For local testing use `--local` instead of `--remote`.
+
+5. **Deploy.** In the Cloudflare build settings use
+   - Build command: `npx opennextjs-cloudflare build`
+   - Deploy command: `npx opennextjs-cloudflare deploy`
+
+## Good to know
+
+- The seeded templates are `draft`, so the homepage count shows 0 until you publish real ones:
+  `UPDATE templates SET status='published', published_at=datetime('now') WHERE slug='amma-day';`
+- Hero uses plain `<img>`, so `next build` may print a lint warning. It does not fail the build.
+- Use the GIF for WhatsApp, email and social posts. On the site, the CSS 3D effect is lighter.
