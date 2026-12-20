@@ -1,0 +1,22 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+body { @apply bg-white text-violet font-sans antialiased; }
+:focus-visible { outline: 3px solid #D9A441; outline-offset: 3px; }
+@keyframes float { 50% { transform: translateY(-14px) rotate(1.5deg); } }
+@keyframes lid { 0%,25% { transform: rotateX(0) translateY(0); } 55%,100% { transform: rotateX(-70deg) translateY(-18px); } }
+@keyframes glow { 50% { box-shadow: 0 0 0 10px rgba(199,45,117,.18), 0 12px 30px rgba(199,45,117,.45); } }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+@keyframes confetti { 0% { transform: translateY(-20px) rotate(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(380px) rotate(540deg); opacity: 0; } }
+@keyframes flash { 0%,100% { opacity: 0; } 50% { opacity: .55; } }
+.float { animation: float 6s ease-in-out infinite; }
+.cta-glow { animation: glow 2.8s ease-in-out 1.6s infinite; }
+.reveal { animation: rise .8s ease both; }
+.pop { animation: pop .7s cubic-bezier(.2,1.4,.4,1) both; }
+.scene { perspective: 900px; }
+.lid { transform-origin: top; animation: lid 5s ease-in-out infinite; }
+.flip { perspective: 800px; } .flip > div { transition: transform .7s; transform-style: preserve-3d; }
+.flip:hover > div, .flip:focus-within > div { transform: rotateY(180deg); }
+.face { backface-visibility: hidden; } .back { transform: rotateY(180deg); }
+.conf { position: absolute; top: 0; width: 8px; height: 14px; animation: confetti 5s linear infinite; }
+.flash { animation: flash 3.5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .conf { display: none; } }
