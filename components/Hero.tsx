@@ -6,19 +6,14 @@ import TiltCard from "./TiltCard";
 
 type Thumb = { src: string; alt: string };
 type Props = {
-  /** Real number of published templates, from the database. Never hard-code this. */
-  publishedCount: number;
-  /** Three published template thumbnails for the 3D stack. */
-  thumbs: [Thumb, Thumb, Thumb];
+  /** Real number of published templates. Leave out to hide the count. */
+  publishedCount?: number;
+  thumbs?: Thumb[];
 };
 
-const WISHES = [
-  { lang: "English", text: "Happy Birthday, Amma" },
-  { lang: "తెలుగు", text: "పుట్టినరోజు శుభాకాంక్షలు అమ్మా" },
-  { lang: "हिन्दी", text: "जन्मदिन मुबारक हो, अम्मा" },
-];
+const FALLBACK: Thumb = { src: "/brand/govi-moments-logo.png", alt: "Govi Moments" };
 
-export default function Hero({ publishedCount, thumbs }: Props) {
+export default function Hero({ publishedCount, thumbs = [FALLBACK, FALLBACK, FALLBACK] }: Props) {
   const [i, setI] = useState(0);
 
   useEffect(() => {
@@ -31,10 +26,10 @@ export default function Hero({ publishedCount, thumbs }: Props) {
     <section className="gm-hero">
       <div>
         <h1>Personalised greeting cards for every special moment</h1>
-        <p>
-          Choose a design, personalise it with AI, then download and share.{" "}
-          {publishedCount.toLocaleString("en-IN")} templates and counting.
-        </p>
+       <p>
+  Choose a design, personalise it with AI, then download and share.
+  {publishedCount ? ` ${publishedCount.toLocaleString("en-IN")} templates and counting.` : ""}
+</p>
         <div className="gm-hero__actions">
           <Link href="/templates" className="gm-btn gm-btn--primary">Explore templates</Link>
           <Link href="/create" className="gm-btn gm-btn--ai">Create with AI</Link>
