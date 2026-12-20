@@ -46,11 +46,11 @@ export default function Hero({ publishedCount, thumbs = [FALLBACK, FALLBACK, FAL
         />
         <TiltCard className="gm-tiltwrap" maxTilt={7}>
           <div className="gm-stack">
-            {thumbs.map((t) => (
-              <div className="gm-card" key={t.src}>
-                <img src={t.src} alt={t.alt} loading="lazy" />
-              </div>
-            ))}
+            {thumbs.map((t, n) => (
+  <div className="gm-card" key={n}>
+    <img src={t.src} alt={t.alt} loading="lazy" />
+  </div>
+))}
           </div>
         </TiltCard>
         <div className="gm-ai-chip" aria-live="off">
