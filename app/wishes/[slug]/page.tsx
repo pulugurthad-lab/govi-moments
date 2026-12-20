@@ -4,13 +4,15 @@ import type { Metadata } from "next";
 import { landings, faq } from "@/lib/seo";
 import { SITE } from "@/lib/data";
 export const generateStaticParams = () => landings.map((l) => ({ slug: l.slug }));
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const l = landings.find((x) => x.slug === params.slug); if (!l) return {};
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const l = landings.find((x) => x.slug === slug); if (!l) return {};
   const url = `${SITE}/wishes/${l.slug}`;
   return { title: `${l.title} – GOOVI`, description: l.desc, alternates: { canonical: url }, openGraph: { title: l.title, description: l.desc, url, type: "website" }, twitter: { card: "summary_large_image" } };
 }
-export default function Landing({ params }: { params: { slug: string } }) {
-  const l = landings.find((x) => x.slug === params.slug); if (!l) notFound();
+export default async function Landing({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const l = landings.find((x) => x.slug === slug); if (!l) notFound();
   const ld = [
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: SITE }, { "@type": "ListItem", position: 2, name: l.title, item: `${SITE}/wishes/${l.slug}` }] },

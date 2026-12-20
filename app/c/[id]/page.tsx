@@ -8,12 +8,14 @@ async function getCard(id: string) {
   const { data } = await createClient(u, k).from("shared_cards").select("image_url,message").eq("id", id).maybeSingle();
   return data;
 }
-export async function generateMetadata({ params }: { params: { id: string } }) {
-  const c = await getCard(params.id);
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const c = await getCard(id);
   return { title: "A greeting for you – GOOVI", robots: { index: false }, openGraph: c ? { images: [c.image_url] } : undefined, twitter: { card: "summary_large_image" } };
 }
-export default async function Shared({ params }: { params: { id: string } }) {
-  const c = await getCard(params.id); if (!c) notFound();
+export default async function Shared({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const c = await getCard(id); if (!c) notFound();
   return (
     <main className="bg-gradient-to-br from-lavender via-white to-blush px-5 py-12 text-center">
       <p className="reveal font-script text-4xl text-magenta">A greeting for you</p>

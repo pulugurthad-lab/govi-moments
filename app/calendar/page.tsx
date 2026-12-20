@@ -2,7 +2,8 @@ import Link from "next/link";
 import { getEvents, COUNTRIES } from "@/lib/calendar";
 export const metadata = { title: "Celebration Calendar – GOOVI", description: "Festivals, holidays and special days by country, with a greeting card for each." };
 export const revalidate = 3600;
-export default async function Calendar({ searchParams }: { searchParams: { c?: string; m?: string; q?: string } }) {
+export default async function Calendar({ searchParams: sp }: { searchParams: Promise<{ c?: string; m?: string; q?: string }> }) {
+  const searchParams = await sp;
   const country = searchParams.c && COUNTRIES[searchParams.c] ? searchParams.c : "IN";
   const now = new Date();
   const m = /^\d{4}-\d{2}$/.test(searchParams.m ?? "") ? searchParams.m! : now.toISOString().slice(0, 7);

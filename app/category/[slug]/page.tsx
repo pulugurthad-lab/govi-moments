@@ -2,12 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { categories, SITE } from "@/lib/data";
 export function generateStaticParams() { return categories.map((c) => ({ slug: c.slug })); }
-export function generateMetadata({ params }: { params: { slug: string } }) {
-  const c = categories.find((x) => x.slug === params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const c = categories.find((x) => x.slug === slug);
   return { title: c ? `${c.name} Greeting Cards – GOOVI` : "GOOVI" };
 }
-export default function CategoryPage({ params }: { params: { slug: string } }) {
-  const cat = categories.find((c) => c.slug === params.slug);
+export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const cat = categories.find((c) => c.slug === slug);
   if (!cat) notFound();
   return (
     <main className="mx-auto max-w-6xl px-5 pt-12">

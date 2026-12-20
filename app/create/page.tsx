@@ -1,7 +1,8 @@
 import Editor from "@/components/Editor";
 import { templates } from "@/lib/templates";
 export const metadata = { title: "Create a Card – GOOVI" };
-export default function Create({ searchParams }: { searchParams: { t?: string; m?: string; tpl?: string } }) {
+export default async function Create({ searchParams: sp }: { searchParams: Promise<{ t?: string; m?: string; tpl?: string }> }) {
+  const searchParams = await sp;
   const tp = templates.find((x) => x.id === searchParams.tpl);
   return (
     <main className="mx-auto max-w-6xl px-5 pt-12">
